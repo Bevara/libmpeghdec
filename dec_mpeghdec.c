@@ -28,15 +28,16 @@
  *    GF_CODECID_MHAS pid (mhm1, configuration in band) or GF_CODECID_MPHA
  *    (mha1, configuration in the mhaC box, passed as decoder config).
  *  - Output is 16-bit PCM (rounded from the decoder's 32-bit samples), not
- *    S32: the audio tag's WAV path is written for S16 (AGENTS.md).
- *  - The output geometry is declared in configure_pid (AGENTS.md, limit 6):
+ *    S32: the audio tag's WAV path is written for S16.
+ *  - The output geometry is declared in configure_pid, where GPAC resolves
+ *    the graph:
  *    the decoder renders to a fixed target layout, so the channel count is
  *    known before the first frame. mhm1 sample entries say 0 channels, which
  *    the upstream filter copied to its output pid.
  *  - Timestamps are output in samples (TIMESCALE = sample rate), from the
  *    decoder's own presentation time, and each packet carries its duration.
  *
- *  The page cannot pass filter arguments (AGENTS.md, limit 8): the target
+ *  The page cannot pass filter arguments (with= only names modules): the target
  *  layout stays at its default, CICP 2 (stereo), which renders any MPEG-H
  *  scene - channel bed, objects, HOA - for two loudspeakers. Loudness and
  *  DRC keep the decoder's defaults (normalisation to -24 LKFS, DRC only to
@@ -341,7 +342,8 @@ static void mpegh_dec_finalize(GF_Filter *filter)
 }
 
 /* A plain number, no '|' list: with one, GPAC would read the default as an
-   index into the list (AGENTS.md, limit 7). Checked in configure_pid. */
+   index into the list, and the filter would receive 0. Checked in
+   configure_pid. */
 #define OFFS(_n) #_n, offsetof(MPEGHDecCtx, _n)
 static GF_FilterArgs MPEGHDArgs[] =
 	{
